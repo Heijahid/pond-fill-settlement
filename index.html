@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pond-Fill Settlement Estimator · Heijahid</title>
+<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:2rem auto;padding:0 1rem;line-height:1.5}
+label{display:block;margin:.6rem 0}input{width:8rem;padding:.3rem}button{padding:.5rem 1rem;margin-top:.6rem}
+#out{background:#eef6f2;padding:1rem;border-radius:8px;white-space:pre-line;margin-top:1rem}</style></head>
+<body><h1>Pond-Fill Settlement Estimator</h1>
+<p>Consolidation settlement of soft clay under earth fill (filled pond / low land),
+Terzaghi 1-D theory. Educational only — not for design.</p>
+<label>Fill height (m) <input id="fill" type="number" value="3" step="0.1"></label>
+<label>Clay thickness H (m) <input id="clay" type="number" value="6" step="0.1"></label>
+<label>Initial void ratio e₀ <input id="e0" type="number" value="1.1" step="0.05"></label>
+<label>Compression index Cc <input id="cc" type="number" value="0.35" step="0.01"></label>
+<label>Initial effective stress σ′v0 (kPa) <input id="sv0" type="number" value="45"></label>
+<label>cv (m²/year) <input id="cv" type="number" value="1.2" step="0.1"></label>
+<button onclick="calc()">Calculate</button><div id="out"></div>
+<script>
+function U(tv){if(tv<=0)return 0;let s=0;for(let m=0;m<200;m++){const M=Math.PI/2*(2*m+1);
+const t=2/(M*M)*Math.exp(-M*M*tv);s+=t;if(t<1e-12)break}return Math.max(0,Math.min(1,1-s))}
+function calc(){const v=id=>parseFloat(document.getElementById(id).value);
+const ds=18*v('fill'),H=v('clay'),ult=H/(1+v('e0'))*v('cc')*Math.log10((v('sv0')+ds)/v('sv0'));
+const hdr=H/2;let txt=`Extra stress: ${ds.toFixed(1)} kPa\nUltimate settlement: ${(ult*1000).toFixed(0)} mm\n`;
+[0.5,1,2,5].forEach(t=>{const u=U(v('cv')*t/(hdr*hdr));
+txt+=`After ${t} year(s): ${(ult*u*1000).toFixed(0)} mm (${(u*100).toFixed(0)}% done)\n`});
+txt+=`\nEducational estimate only. Get a geotechnical investigation.`;
+document.getElementById('out').textContent=txt}calc();
+</script></body></html>
